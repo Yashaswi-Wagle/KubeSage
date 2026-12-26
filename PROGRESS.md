@@ -10,6 +10,8 @@
 - Use a separate `kubesage` cluster on Kubernetes 1.34
 
 ## Status
+## Status
 - [x] Phase 0: environment check
 - [x] Phase 1: repository setup
-- [ ] Phase 2: FastAPI service (health, ready and tests done)
+- [x] Phase 2: FastAPI service with 4 tests
+- [x] Phase 3: Docker image kubesage-catalog:0.1 builds and runs
