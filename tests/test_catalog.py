@@ -21,3 +21,13 @@ def test_get_products():
 def test_missing_products():
     response = client.get("/products/99")
     assert response.status_code == 404
+    
+def test_work():
+    response = client.get("/work?iterations=4")
+    assert response.status_code == 200
+    assert response.json()["result"] == 14
+
+
+def test_work_rejects_zero():
+    response = client.get("/work?iterations=0")
+    assert response.status_code == 422

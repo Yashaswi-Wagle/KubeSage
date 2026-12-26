@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 
 app = FastAPI(title = "KubeSage catalog")
 
@@ -26,3 +26,10 @@ def get_product(product_id:int):
         if product["id"]==product_id:
             return product
     raise HTTPException(status_code = 404, detail = "Product not found")
+
+@app.get("/work")
+def work(iterations: int = Query(10000, ge=1, le=1_000_000)):
+    total = 0
+    for i in range(iterations):
+        total += i * i
+    return {"iterations": iterations, "result": total}
