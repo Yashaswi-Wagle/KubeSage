@@ -15,3 +15,5 @@
 - [x] Phase 1: repository setup
 - [x] Phase 2: FastAPI service with 4 tests
 - [x] Phase 3: Docker image kubesage-catalog:0.1 builds and runs
+- [ ] Phase 4: Kubernetes (cluster created, image loaded)
+  - Next: write k8s/deployment.yaml (file exists, empty)
