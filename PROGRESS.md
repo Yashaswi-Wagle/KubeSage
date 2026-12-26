@@ -17,3 +17,10 @@
 - [x] Phase 3: Docker image kubesage-catalog:0.1 builds and runs
 - [ ] Phase 4: Kubernetes (cluster created, image loaded)
   - Next: write k8s/deployment.yaml (file exists, empty)
+
+
+  ## Learn these
+- [ ] Write a Deployment YAML myself (replicas, selector, labels, probes, resources)
+- [ ] Write a Dockerfile myself (FROM, WORKDIR, COPY, RUN, CMD)
+- [ ] Docker commands: build, run, ps, logs, stop
+- [ ] kubectl commands: apply, get, describe, logs, delete
