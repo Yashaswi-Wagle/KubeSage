@@ -1,0 +1,14 @@
+# KubeSage Progress
+
+## Environment
+- Windows 11 Home, i5-1235U, 8 GB RAM, NVMe SSD
+- Docker 29.5.2 (storage moved to D:), about 3.6 GiB available to it
+- Python 3.14.5, Git 2.56.0, kubectl 1.34.1, Minikube 1.39.0
+
+## Decisions
+- Keep it lean: start with one service
+- Use a separate `kubesage` cluster on Kubernetes 1.34
+
+## Status
+- [x] Phase 0: environment check
+- [ ] Phase 1: repository setup (in progress)
