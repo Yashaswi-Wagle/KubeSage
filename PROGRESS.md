@@ -11,4 +11,5 @@
 
 ## Status
 - [x] Phase 0: environment check
-- [ ] Phase 1: repository setup (in progress)
+- [x] Phase 1: repository setup
+- [ ] Phase 2: FastAPI service (health, ready and tests done)
