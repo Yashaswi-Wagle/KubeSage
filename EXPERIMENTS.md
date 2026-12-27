@@ -18,3 +18,9 @@
 - Results: 6876 requests, 0 failures, 28.8 RPS, median 8 ms, p95 29 ms, p99 60 ms
 - HPA: replicas 1 -> 3, highest CPU seen 114% (target 50%)
 - Note: single run. Load too light to stress latency.
+
+## 3. Spike test with HPA (2026-12-27)
+- Setup: 100 users, ramp-up 50/s, 3 min, same endpoints
+- Results: 17172 requests, 0 failures, 96.86 RPS, median 12 ms, p95 200 ms, p99 530 ms
+- HPA: replicas 1 -> 3 -> 5 (max), highest CPU seen 311% (target 50%)
+- Note: single run. Cause of higher latency not yet isolated.
