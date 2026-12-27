@@ -6,11 +6,11 @@ class ShopUser(HttpUser):
 
     def on_start(self):
         self.client.headers["Connection"] = "close"
-        
-    @task(3)                     # chosen 3 times as often
+
+    @task(3)                      # chosen 3 times as often
     def view_products(self):
         self.client.get("/products")
 
     @task(1)
     def do_work(self):
-        self.client.get("/work?iterations=10000")
+        self.client.get("/work?iterations=100000")

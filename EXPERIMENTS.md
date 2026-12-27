@@ -12,3 +12,9 @@
 
 \- Note: practice only, not a benchmark. Cause of slow p99 unknown.
 
+
+## 2. Locust with HPA (2026-12-27)
+- Setup: 30 users, ramp-up 2/s, 4 min, /products and /work?iterations=100000 (3:1), NodePort
+- Results: 6876 requests, 0 failures, 28.8 RPS, median 8 ms, p95 29 ms, p99 60 ms
+- HPA: replicas 1 -> 3, highest CPU seen 114% (target 50%)
+- Note: single run. Load too light to stress latency.
