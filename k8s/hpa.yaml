@@ -1,0 +1,18 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: catalog
+spec:
+  scaleTargetRef:          # what to scale
+    apiVersion: apps/v1
+    kind: Deployment
+    name: catalog
+  minReplicas: 1           # never fewer Pods
+  maxReplicas: 5           # never more, to protect your RAM
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50

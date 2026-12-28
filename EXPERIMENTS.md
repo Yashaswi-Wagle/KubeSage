@@ -24,3 +24,9 @@
 - Results: 17172 requests, 0 failures, 96.86 RPS, median 12 ms, p95 200 ms, p99 530 ms
 - HPA: replicas 1 -> 3 -> 5 (max), highest CPU seen 311% (target 50%)
 - Note: single run. Cause of higher latency not yet isolated.
+
+## 4. Spike test with 5 Pods already running (2026-12-28)
+- Setup: same spike as experiment 3, HPA removed, 5 replicas
+- Results: 17650 requests, 0 failures, 99.16 RPS, median 7 ms, p95 29 ms, p99 58 ms
+- Compared with experiment 3: p95 200 -> 29 ms, p99 530 -> 58 ms
+- Note: single run each. Best case, because the spike time was known.
