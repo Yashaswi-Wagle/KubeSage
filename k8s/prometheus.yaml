@@ -53,6 +53,53 @@ data:
           # record which Pod each number came from
           - source_labels: [__meta_kubernetes_pod_name]
             target_label: pod
+
+      # CPU and memory of each container, from the node's kubelet
+      - job_name: cadvisor
+        scheme: https
+        metrics_path: /metrics/cadvisor
+        authorization:
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        tls_config:
+          insecure_skip_verify: true   # local test cluster only
+        kubernetes_sd_configs:
+          - role: node
+        metric_relabel_configs:
+          # store only what we need, to save memory
+          - source_labels: [__name__, namespace]
+            action: keep
+            regex: (container_cpu_usage_seconds_total|container_memory_working_set_bytes);default
+
+      # replica counts and restarts
+      - job_name: kube-state-metrics
+        static_configs:
+          - targets: [kube-state-metrics:8080]
+---
+# Permission to read the node's CPU and memory measurements
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: prometheus-node-reader
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["nodes/metrics"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: prometheus-node-reader
+subjects:
+  - kind: ServiceAccount
+    name: prometheus
+    namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: prometheus-node-reader
 ---
 # 3. Run one copy of Prometheus
 apiVersion: apps/v1
