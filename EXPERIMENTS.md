@@ -36,3 +36,15 @@
 - Results: 15944 requests, 0 failures, 44.26 RPS, median 7 ms, p95 71 ms, p99 270 ms
 - HPA: replicas 1 -> 4 -> 5 (max); stayed at 5 during later troughs
 - Note: single run.
+
+## 6. Bursty load with HPA (2026-12-28)
+- Setup: 10 users with 15 s bursts of 100 every 90 s
+- Results: 8720 requests, 0 failures, 26.26 RPS, median 8 ms, p95 64 ms, p99 150 ms
+- HPA: replicas 1 -> 2, added about 20-30 s after start (estimate), likely after first burst
+- Note: stopped early at about 5.5 of 6 min. Single run.
+
+## 7. Random load with HPA (2026-12-28)
+- Setup: 5-80 users, new level every 30 s, seed 42, 6 min, start at 1 replica
+- Results: 12369 requests, 0 failures, 34.33 RPS, median 6 ms, p95 26 ms, p99 78 ms
+- HPA: replicas 1 -> 2 -> 3
+- Note: single run.

@@ -17,6 +17,8 @@
 - [x] Phase 3: Docker image kubesage-catalog:0.1 builds and runs
 - [x] Phase 4: Kubernetes (Deployment, Service, HPA)
   - HPA test: CPU reached 339% of request, replicas went 2 -> 5
+- [x] Phase 5: Locust load testing (all traffic patterns run once)
+  - Later: repeat runs before drawing conclusions
 
 
   ## Learn these
