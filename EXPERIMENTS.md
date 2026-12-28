@@ -30,3 +30,9 @@
 - Results: 17650 requests, 0 failures, 99.16 RPS, median 7 ms, p95 29 ms, p99 58 ms
 - Compared with experiment 3: p95 200 -> 29 ms, p99 530 -> 58 ms
 - Note: single run each. Best case, because the spike time was known.
+
+## 5. Periodic load with HPA (2026-12-28)
+- Setup: 10-80 users, 120 s wave, 6 min, start at 1 replica
+- Results: 15944 requests, 0 failures, 44.26 RPS, median 7 ms, p95 71 ms, p99 270 ms
+- HPA: replicas 1 -> 4 -> 5 (max); stayed at 5 during later troughs
+- Note: single run.
