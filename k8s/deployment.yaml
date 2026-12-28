@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: catalog
-          image: kubesage-catalog:0.2
+          image: kubesage-catalog:0.3
           imagePullPolicy: Never
           ports:
             - containerPort: 8000
