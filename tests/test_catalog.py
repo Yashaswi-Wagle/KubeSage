@@ -31,3 +31,8 @@ def test_work():
 def test_work_rejects_zero():
     response = client.get("/work?iterations=0")
     assert response.status_code == 422
+
+def test_metrics_counts_requests():
+    client.get("/products")
+    text = client.get("/metrics").text
+    assert 'catalog_requests_total{path="/products",status="200"}' in text

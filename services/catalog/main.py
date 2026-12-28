@@ -1,6 +1,32 @@
 from fastapi import FastAPI, HTTPException, Query
+import time
+from fastapi import Request, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 app = FastAPI(title = "KubeSage catalog")
+REQUESTS = Counter("catalog_requests_total", "Total requests", ["path", "status"])
+DURATION = Histogram("catalog_request_seconds", "Request duration", ["path"])
+
+
+@app.middleware("http")
+async def record_metrics(request: Request, call_next):
+    start = time.perf_counter()
+    status = 500                      # assume failure until we get a response
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        route = request.scope.get("route")
+        path = route.path if route else "unmatched"
+        if path not in ("/health", "/ready", "/metrics"):
+            REQUESTS.labels(path=path, status=status).inc()
+            DURATION.labels(path=path).observe(time.perf_counter() - start)
+
+
+@app.get("/metrics")
+def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 @app.get("/health")
 def health():
