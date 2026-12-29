@@ -5,9 +5,9 @@ import random
 from locust import LoadTestShape
 
 from locustfile import ShopUser   # reuse your fake user
-
+DURATION = int(os.getenv("DURATION", "360"))   # seconds
 PATTERN = os.getenv("PATTERN", "periodic")
-DURATION = 360                    # 6 minutes
+
 rng = random.Random(42)           # fixed seed: same "random" numbers each run
 RANDOM_LEVELS = [rng.randint(5, 80) for _ in range(DURATION // 30)]
 

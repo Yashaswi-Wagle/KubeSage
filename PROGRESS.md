@@ -19,7 +19,7 @@
   - HPA test: CPU reached 339% of request, replicas went 2 -> 5
 - [x] Phase 5: Locust load testing (all traffic patterns run once)
   - Later: repeat runs before drawing conclusions
-
+- [x] Phase 6: Monitoring (Prometheus, kube-state-metrics, Grafana dashboard)
 
   ## Learn these
 - [ ] Write a Deployment YAML myself (replicas, selector, labels, probes, resources)
