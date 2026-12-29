@@ -1,8 +1,7 @@
 import pandas as pd
 from xgboost import XGBRegressor
 
-df = pd.read_csv("data/run_20261228_1727.csv")
-
+df = pd.read_csv("data/run_20261229_1033.csv")
 df["rps_prev"] = df["rps"].shift(1)
 df["rps_prev2"] = df["rps"].shift(2)
 df["rps_future"] = df["rps"].shift(-6)

@@ -64,3 +64,13 @@ Split: first 80% train, last 20% test. MAE in requests per second.
 
 Findings: XGBoost did not beat the seasonal baseline. All methods were poor on random traffic.
 Limits: single runs, small test sets, run edges not trimmed, random run cut short by a 4-minute data gap.
+
+## Experiment 9: Forecasting on bursty traffic
+
+Data: one 30-minute bursty run (340 usable rows, 68 test), with the startup probe added.
+Load test: 44,576 requests, 0 failures, p95 61 ms, p99 160 ms.
+MAE: persistence 25.50, moving average 27.29, seasonal 25.54, XGBoost 10.71.
+
+Findings: XGBoost clearly beat all baselines on this run. New pods failed early startup
+checks but were not restarted.
+Limits: single run, small test set, run edges not trimmed, fixed random seed.
