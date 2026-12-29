@@ -91,3 +91,28 @@ First and last 12 rows (60 s) removed from each run. Replaces the numbers in exp
 Anomaly detection (random run): z-score > 3 flagged 8 rows, Isolation Forest
 (contamination 0.03) flagged 6, with 4 in both. Peak p95 was about 47 ms.
 Limits: single runs, small random test set, no labelled faults, so accuracy is unknown.
+
+## Experiment 11: Corrected forecasting
+
+Fixes two errors in experiments 8 to 10:
+- Data leakage: the last 6 training rows used answers from the test period.
+- Wrong seasonal lag for bursty traffic (it repeats every 90 s, not 120 s).
+
+First and last 60 s trimmed. MAE in requests per second, lower is better.
+
+| Method | Periodic | Random | Bursty |
+|---|---|---|---|
+| Persistence | 29.28 | 11.96 | 29.11 |
+| Moving average | 34.79 | 13.23 | 29.24 |
+| Seasonal | 0.36 | n/a (no cycle) | 0.52 |
+| XGBoost | 0.38 | 25.06 | 0.40 |
+| Test rows | 64 | 33 | 65 |
+
+Findings:
+- Periodic and bursty: XGBoost and the seasonal baseline are practically equal.
+- Random: XGBoost was much worse than persistence.
+- The earlier claim that XGBoost clearly wins on bursty traffic was wrong.
+
+Limits: one run per pattern, small test sets, synthetic repeating traffic.
+Anomaly detection (experiment 10) was fitted and checked on the same data, with no labelled faults.
+> Forecasting numbers superseded by experiment 11.
