@@ -74,3 +74,20 @@ MAE: persistence 25.50, moving average 27.29, seasonal 25.54, XGBoost 10.71.
 Findings: XGBoost clearly beat all baselines on this run. New pods failed early startup
 checks but were not restarted.
 Limits: single run, small test set, run edges not trimmed, fixed random seed.
+
+
+## Experiment 10: Trimmed forecasting and anomaly detection
+
+First and last 12 rows (60 s) removed from each run. Replaces the numbers in experiments 8 and 9.
+
+| Method (MAE, requests/s) | Periodic | Random | Bursty |
+|---|---|---|---|
+| Persistence | 29.28 | 11.96 | 29.56 |
+| Moving average | 34.79 | 13.23 | 29.65 |
+| Seasonal | 0.36 | 20.96 | 29.49 |
+| XGBoost | 0.38 | 24.31 | 10.77 |
+| Test rows | 64 | 33 | 64 |
+
+Anomaly detection (random run): z-score > 3 flagged 8 rows, Isolation Forest
+(contamination 0.03) flagged 6, with 4 in both. Peak p95 was about 47 ms.
+Limits: single runs, small random test set, no labelled faults, so accuracy is unknown.
