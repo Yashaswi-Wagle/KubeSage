@@ -48,3 +48,19 @@
 - Results: 12369 requests, 0 failures, 34.33 RPS, median 6 ms, p95 26 ms, p99 78 ms
 - HPA: replicas 1 -> 2 -> 3
 - Note: single run.
+
+
+## Experiment 8: Forecasting traffic 30 seconds ahead
+
+Data: one periodic run (341 usable rows, 69 test) and one random run (187 usable rows, 38 test).
+Split: first 80% train, last 20% test. MAE in requests per second.
+
+| Method | Periodic | Random |
+|---|---|---|
+| Persistence | 26.70 | 15.56 |
+| Moving average (6 rows) | 33.26 | 14.04 |
+| Seasonal (one 120 s cycle back) | 2.39 | 13.60 |
+| XGBoost | 2.49 | 14.58 |
+
+Findings: XGBoost did not beat the seasonal baseline. All methods were poor on random traffic.
+Limits: single runs, small test sets, run edges not trimmed, random run cut short by a 4-minute data gap.

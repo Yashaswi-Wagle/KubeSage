@@ -10,8 +10,9 @@ from pathlib import Path
 
 PROMETHEUS = "http://127.0.0.1:9090"
 STEP = 5             # seconds between rows
-LOOK_BACK = 48 * 60 * 60  # search the last 2 days (all that Prometheus keeps)
+LOOK_BACK = 60 * 60  # search the last 1 hour
 CHUNK = 6 * 60 * 60       # Prometheus limits points per request, so ask in pieces
+
 
 # column name -> PromQL query
 QUERIES = {
