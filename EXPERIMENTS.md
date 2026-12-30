@@ -137,3 +137,11 @@ One pod, HPA removed, 90 s per step. Pass rule: p95 under 100 ms and no failures
 
 No failures at any step. Chosen value: 35 requests/s per pod.
 Limits: one run per step, one request mix. The dry run (experiment 12) used 20.
+
+## Experiment 14: Pod startup time
+
+Scaled from 1 to 5 pods with no traffic. Time from pod creation to Ready for the 4 new pods:
+11, 14, 15, 16 seconds.
+
+Decision: keep the 30 s forecast horizon.
+Limits: one trial, image already on the node, no load.
