@@ -1,6 +1,6 @@
 import math
 
-RPS_PER_POD = 20   # starting estimate for one pod
+RPS_PER_POD = 35   #for one pod
 MIN_PODS = 1
 MAX_PODS = 5
 

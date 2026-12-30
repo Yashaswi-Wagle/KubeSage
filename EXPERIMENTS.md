@@ -125,3 +125,15 @@ Scale up at once; scale down only after 60 s (highest of the last 12 suggestions
 Over about 4 minutes: raw suggestions changed 13 times, smoothed suggestions 5 times.
 Smoothed suggestion after warm-up: 3 to 4 pods. HPA held 5 pods.
 Limits: dry run only, one run, model trained on the same traffic pattern.
+
+## Experiment 13: Capacity of one pod
+
+One pod, HPA removed, 90 s per step. Pass rule: p95 under 100 ms and no failures.
+
+| Users | 40 | 50 | 60 | 70 | 80 | 100 |
+|---|---|---|---|---|---|---|
+| Requests/s | 38.7 | 47.8 | 56.3 | 59.7 | 72.7 | 85.9 |
+| p95 (ms) | 69 | 82 | 160 | 240 | 290 | 340 |
+
+No failures at any step. Chosen value: 35 requests/s per pod.
+Limits: one run per step, one request mix. The dry run (experiment 12) used 20.
