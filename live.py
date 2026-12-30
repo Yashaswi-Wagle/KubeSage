@@ -48,6 +48,8 @@ def decide(model):
     forecast = float(model.predict(row)[0])
     current = int(pods[end]) if end in pods else "?"
     history.append(pods_needed(forecast))
+    with open("data/decision.json", "w") as file:
+        json.dump({"time": time.time(), "pods": max(history)}, file)
     return (f"rps now {rps[end]:5.1f} | in 30 s {forecast:5.1f} | "
             f"pods now {current} | raw {history[-1]} | would use {max(history)}")
 

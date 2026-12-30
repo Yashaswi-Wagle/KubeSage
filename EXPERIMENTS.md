@@ -145,3 +145,21 @@ Scaled from 1 to 5 pods with no traffic. Time from pod creation to Ready for the
 
 Decision: keep the 30 s forecast horizon.
 Limits: one trial, image already on the node, no load.
+
+## Experiment 15: Forecast scaler vs HPA (first comparison)
+
+10-minute periodic load, started from 1 pod, preStop 5 s in both.
+
+| | Forecast scaler | HPA |
+|---|---|---|
+| Requests | 26,860 | 24,671 |
+| Failures | 0 | 0 |
+| p95 / p99 (ms) | 22 / 62 | 360 / 1300 |
+| Max (ms) | 1,072 | 23,385 |
+| Average pods | 2.31 | 2.43 |
+
+An earlier scaler run without preStop: 36 failures, p95 190 ms, p99 1100 ms.
+
+Limits: one run each. The HPA run had an unexplained 23 s request, and its pod average
+uses an estimated end time. The model was trained on the same traffic pattern.
+These results do not yet show that the scaler is better than HPA.

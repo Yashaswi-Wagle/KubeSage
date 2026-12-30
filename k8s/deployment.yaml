@@ -40,3 +40,7 @@ spec:
             httpGet:
               path: /ready   # "can it take requests?"
               port: 8000
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
