@@ -1,0 +1,62 @@
+"""Dry run: print how many pods the forecast suggests. Changes nothing."""
+import json
+import time
+import urllib.parse
+import urllib.request
+
+import pandas as pd
+from xgboost import XGBRegressor
+
+from scaler import pods_needed
+
+PROMETHEUS = "http://host.docker.internal:9090"   # your port-forward, seen from Docker
+FEATURES = ["rps", "rps_prev", "rps_prev2", "rps_season"]
+
+
+def train_model():
+    df = pd.read_csv("data/run_20261228_1727.csv").iloc[12:-12].copy()
+    df["rps_prev"] = df["rps"].shift(1)
+    df["rps_prev2"] = df["rps"].shift(2)
+    df["rps_season"] = df["rps"].shift(18)
+    df["rps_future"] = df["rps"].shift(-6)
+    df = df.dropna()
+    model = XGBRegressor(n_estimators=100, max_depth=3, learning_rate=0.1, random_state=42)
+    model.fit(df[FEATURES], df["rps_future"])
+    return model
+
+
+def recent(query, end):
+    """Values for the last 2 minutes, one every 5 seconds: {timestamp: value}."""
+    params = urllib.parse.urlencode({"query": query, "start": end - 120, "end": end, "step": 5})
+    with urllib.request.urlopen(f"{PROMETHEUS}/api/v1/query_range?{params}", timeout=10) as r:
+        result = json.load(r)["data"]["result"]
+    return {int(float(t)): float(v) for t, v in result[0]["values"]} if result else {}
+
+
+def decide(model):
+    end = int(time.time()) // 5 * 5
+    rps = recent("sum(rate(catalog_requests_total[30s]))", end)
+    pods = recent('sum(kube_deployment_status_replicas_available{deployment="catalog"})', end)
+
+    # now, 5 s ago, 10 s ago, 90 s ago: the same features used in training
+    times = [end, end - 5, end - 10, end - 90]
+    if any(t not in rps for t in times) or rps[end] < 1:
+        return "no traffic or missing data -> no decision (HPA stays in charge)"
+
+    row = pd.DataFrame([[rps[t] for t in times]], columns=FEATURES)
+    forecast = float(model.predict(row)[0])
+    current = int(pods[end]) if end in pods else "?"
+    return (f"rps now {rps[end]:5.1f} | in 30 s {forecast:5.1f} | "
+            f"pods now {current} | would use {pods_needed(forecast)}")
+
+
+if __name__ == "__main__":
+    model = train_model()
+    print("Dry run started. Press Ctrl+C to stop.")
+    while True:
+        try:
+            message = decide(model)
+        except (OSError, ValueError) as error:
+            message = f"cannot read Prometheus -> no decision ({error})"
+        print(time.strftime("%H:%M:%S", time.gmtime(time.time() + 19800)), message, flush=True)
+        time.sleep(5)
