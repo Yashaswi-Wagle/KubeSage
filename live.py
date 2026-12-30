@@ -3,6 +3,7 @@ import json
 import time
 import urllib.parse
 import urllib.request
+from collections import deque
 
 import pandas as pd
 from xgboost import XGBRegressor
@@ -11,7 +12,7 @@ from scaler import pods_needed
 
 PROMETHEUS = "http://host.docker.internal:9090"   # your port-forward, seen from Docker
 FEATURES = ["rps", "rps_prev", "rps_prev2", "rps_season"]
-
+history = deque(maxlen=12)   # last 12 suggestions = 60 seconds
 
 def train_model():
     df = pd.read_csv("data/run_20261228_1727.csv").iloc[12:-12].copy()
@@ -46,8 +47,9 @@ def decide(model):
     row = pd.DataFrame([[rps[t] for t in times]], columns=FEATURES)
     forecast = float(model.predict(row)[0])
     current = int(pods[end]) if end in pods else "?"
+    history.append(pods_needed(forecast))
     return (f"rps now {rps[end]:5.1f} | in 30 s {forecast:5.1f} | "
-            f"pods now {current} | would use {pods_needed(forecast)}")
+            f"pods now {current} | raw {history[-1]} | would use {max(history)}")
 
 
 if __name__ == "__main__":

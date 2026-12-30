@@ -116,3 +116,12 @@ Findings:
 Limits: one run per pattern, small test sets, synthetic repeating traffic.
 Anomaly detection (experiment 10) was fitted and checked on the same data, with no labelled faults.
 > Forecasting numbers superseded by experiment 11.
+
+## Experiment 12: Dry-run scaling on live periodic traffic
+
+XGBoost forecast 30 s ahead, 20 requests/s per pod (estimate), limits 1 to 5 pods.
+Scale up at once; scale down only after 60 s (highest of the last 12 suggestions).
+
+Over about 4 minutes: raw suggestions changed 13 times, smoothed suggestions 5 times.
+Smoothed suggestion after warm-up: 3 to 4 pods. HPA held 5 pods.
+Limits: dry run only, one run, model trained on the same traffic pattern.
