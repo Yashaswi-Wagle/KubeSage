@@ -186,5 +186,7 @@ Same 10-minute periodic load. HPA scale-down stabilization set to 60 s.
 HPA: 26,838 requests, 0 failures, p95 21 ms, p99 58 ms, 2.45 average pods.
 Scaler (experiment 16): p95 21 ms, p99 51 ms, 2.55 average pods.
 
-Conclusion: the 28% pod saving in experiment 16 came from the shorter scale-down wait.
-No measurable benefit from forecasting on this workload. One run each.
+Conclusion: with matching 60 s scale-down waits, the forecast scaler showed no clear
+advantage (2.55 vs 2.45 average pods, p95 21 ms for both). One run each.
+
+> Superseded by experiment 17. The HPA comparison here was not like-for-like.
