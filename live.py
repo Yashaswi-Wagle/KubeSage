@@ -1,5 +1,6 @@
 """Dry run: print how many pods the forecast suggests. Changes nothing."""
 import json
+import os
 import time
 import urllib.parse
 import urllib.request
@@ -12,7 +13,8 @@ from scaler import pods_needed
 
 PROMETHEUS = "http://host.docker.internal:9090"   # your port-forward, seen from Docker
 FEATURES = ["rps", "rps_prev", "rps_prev2", "rps_season"]
-history = deque(maxlen=12)   # last 12 suggestions = 60 seconds
+history = deque()   # (time, pods) suggestions from the last 60 seconds
+
 
 def train_model():
     df = pd.read_csv("data/run_20261228_1727.csv").iloc[12:-12].copy()
@@ -34,6 +36,14 @@ def recent(query, end):
     return {int(float(t)): float(v) for t, v in result[0]["values"]} if result else {}
 
 
+def smoothed_pods(history, now, pods):
+    """Remember this suggestion and return the biggest one from the last 60 seconds."""
+    history.append((now, pods))
+    while history[0][0] <= now - 60:
+        history.popleft()
+    return max(value for _, value in history)
+
+
 def decide(model):
     end = int(time.time()) // 5 * 5
     rps = recent("sum(rate(catalog_requests_total[30s]))", end)
@@ -50,11 +60,13 @@ def decide(model):
         forecast = rps[end]   # not enough history yet: use current traffic
 
     current = int(pods[end]) if end in pods else "?"
-    history.append(pods_needed(forecast))
-    with open("data/decision.json", "w") as file:
-        json.dump({"time": time.time(), "pods": max(history)}, file)
+    raw = pods_needed(forecast)
+    use = smoothed_pods(history, end, raw)
+    with open("data/decision.tmp", "w") as file:
+        json.dump({"time": time.time(), "pods": use}, file)
+    os.replace("data/decision.tmp", "data/decision.json")   # never half-written
     return (f"rps now {rps[end]:5.1f} | in 30 s {forecast:5.1f} | "
-            f"pods now {current} | raw {history[-1]} | would use {max(history)}")
+            f"pods now {current} | raw {raw} | would use {use}")
 
 
 if __name__ == "__main__":
@@ -64,6 +76,6 @@ if __name__ == "__main__":
         try:
             message = decide(model)
         except (OSError, ValueError) as error:
-            message = f"cannot read Prometheus -> no decision ({error})"
+            message = f"error -> no decision ({error})"
         print(time.strftime("%H:%M:%S", time.gmtime(time.time() + 19800)), message, flush=True)
         time.sleep(5)
