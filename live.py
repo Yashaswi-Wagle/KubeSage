@@ -39,13 +39,16 @@ def decide(model):
     rps = recent("sum(rate(catalog_requests_total[30s]))", end)
     pods = recent('sum(kube_deployment_status_replicas_available{deployment="catalog"})', end)
 
-    # now, 5 s ago, 10 s ago, 90 s ago: the same features used in training
-    times = [end, end - 5, end - 10, end - 90]
-    if any(t not in rps for t in times) or rps[end] < 1:
-        return "no traffic or missing data -> no decision (HPA stays in charge)"
+    if end not in rps or rps[end] < 1:
+        return "no traffic or missing data -> no decision"
 
-    row = pd.DataFrame([[rps[t] for t in times]], columns=FEATURES)
-    forecast = float(model.predict(row)[0])
+    times = [end, end - 5, end - 10, end - 90]
+    if all(rps.get(t, 0) >= 1 for t in times):
+        row = pd.DataFrame([[rps[t] for t in times]], columns=FEATURES)
+        forecast = float(model.predict(row)[0])
+    else:
+        forecast = rps[end]   # not enough history yet: use current traffic
+
     current = int(pods[end]) if end in pods else "?"
     history.append(pods_needed(forecast))
     with open("data/decision.json", "w") as file:
