@@ -190,3 +190,29 @@ Conclusion: with matching 60 s scale-down waits, the forecast scaler showed no c
 advantage (2.55 vs 2.45 average pods, p95 21 ms for both). One run each.
 
 > Superseded by experiment 17. The HPA comparison here was not like-for-like.
+
+## Experiment 18: Safety handback test (31 Dec 2026)
+
+5-minute periodic load with live.py and controller.py running. Goal: check that the
+forecast takes over only when fresh and that the HPA returns when forecasts stop.
+This is not a comparison with the HPA.
+
+| | Run A (12-reading wait) | Run B (60 s time-based wait) |
+|---|---|---|
+| Requests | 14,488 | 12,628 |
+| Failures | 0 | 0 |
+| p95 / p99 (ms) | 81 / 470 | 560 / 1600 |
+| Max (ms) | 1,496 | 16,439 |
+
+Handback worked in both runs (14:42:40 and 14:56:17).
+
+Problem seen in run B:
+- Around 14:51-14:52 the original pod failed liveness and readiness checks (timeouts),
+  about a minute after a second pod was created. It did not restart. Traffic dropped.
+- Forecasts made from 14:52:55 to 14:53:15 were 14-25 rps, but traffic 30 s later was
+  39-69 rps. Likely reason: the seasonal input (90 s earlier) came from the disturbed cycle.
+- Cause of the stall is not proven. CPU shortage is a guess.
+- Just after the handback, the HPA scaled to 4 pods, then back to 1.
+
+Limits: one run each. The expiry of old values during an idle gap was tested with fake
+data only, not on the cluster.
