@@ -163,3 +163,28 @@ An earlier scaler run without preStop: 36 failures, p95 190 ms, p99 1100 ms.
 Limits: one run each. The HPA run had an unexplained 23 s request, and its pod average
 uses an estimated end time. The model was trained on the same traffic pattern.
 These results do not yet show that the scaler is better than HPA.
+
+## Experiment 16: Scaler vs HPA, clean run pair
+
+10-minute periodic load, laptop otherwise idle, live.py warm-up bug fixed.
+
+| | Forecast scaler | HPA (default) |
+|---|---|---|
+| Requests | 26,866 | 26,904 |
+| Failures | 0 | 0 |
+| p95 / p99 (ms) | 21 / 51 | 22 / 51 |
+| Average pods | 2.55 | 3.53 |
+
+Result: similar latency with about 28% fewer pods.
+Limits: one clean pair. Earlier runs varied (other work was running, and a warm-up bug).
+HPA scale-down wait is 300 s versus 60 s for the scaler, so the saving cannot yet be
+credited to forecasting. The model was trained on the same traffic pattern.
+
+## Experiment 17: Fair HPA comparison (60 s scale-down wait)
+
+Same 10-minute periodic load. HPA scale-down stabilization set to 60 s.
+HPA: 26,838 requests, 0 failures, p95 21 ms, p99 58 ms, 2.45 average pods.
+Scaler (experiment 16): p95 21 ms, p99 51 ms, 2.55 average pods.
+
+Conclusion: the 28% pod saving in experiment 16 came from the shorter scale-down wait.
+No measurable benefit from forecasting on this workload. One run each.
