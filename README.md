@@ -26,6 +26,10 @@ Periodic load, 10 minutes, one run each, no failed requests:
 
 The saving against the default HPA disappears when the HPA gets the same wait.
 
+These runs used an earlier version of `live.py` and `controller.py` and have not been
+repeated on the current code. An earlier run pair went badly for the forecast scaler
+(p95 780 ms against 180 ms) while `live.py` had a bug: see experiment 19.
+
 Forecast error (MAE, requests/s, lower is better):
 
 | Method | Periodic | Random | Bursty |
@@ -96,5 +100,6 @@ python -m pytest -q
   falling traffic.
 - For the first 90 s of traffic there is no forecast; current traffic is used.
 - One disturbed traffic cycle can spoil the next forecast (experiment 18).
+- Restarting `live.py` forgets recent suggestions, so it can scale down at once.
 - Synthetic traffic, one laptop, few runs. Not production-ready.
 - Anomaly detection (`anomaly.py`) is offline only, with no labelled faults.

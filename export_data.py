@@ -1,4 +1,4 @@
-"""Export the latest load-test run from Prometheus to a CSV file."""
+"""Export the longest recent load-test run from Prometheus to a CSV file."""
 import csv
 import json
 import math
@@ -10,7 +10,7 @@ from pathlib import Path
 
 PROMETHEUS = "http://127.0.0.1:9090"
 STEP = 5             # seconds between rows
-LOOK_BACK = 6 * 60 * 60  # search the last 1 hour
+LOOK_BACK = 6 * 60 * 60  # search the last 6 hours
 CHUNK = 6 * 60 * 60       # Prometheus limits points per request, so ask in pieces
 
 
@@ -64,7 +64,7 @@ def main():
 
     times = longest_busy_block(data["rps"])
     if not times:
-        raise SystemExit("No traffic found in the last 2 days. Is this the right Prometheus?")
+        raise SystemExit("No traffic found in the last 6 hours. Is this the right Prometheus?")
 
     Path("data").mkdir(exist_ok=True)
     path = Path("data") / f"run_{datetime.fromtimestamp(times[0]):%Y%m%d_%H%M}.csv"

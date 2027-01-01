@@ -216,3 +216,21 @@ Problem seen in run B:
 
 Limits: one run each. The expiry of old values during an idle gap was tested with fake
 data only, not on the cluster.
+
+## Experiment 19: Run 2 results (added after review, not reported earlier)
+
+Raw output: results/scaler_run2.txt, results/hpa_run2.txt, results/pod_averages.txt.
+
+| | Forecast scaler | HPA (300 s wait) |
+|---|---|---|
+| Requests | 22,908 | 25,869 |
+| Failures | 0 | 0 |
+| p95 / p99 (ms) | 780 / 2100 | 180 / 1000 |
+| Average pods | 1.87 | 4.44 |
+
+The forecast scaler was clearly worse in this pair.
+Why it is not in the headline: live.py had a warm-up bug (idle zeros fed into the
+model gave far too low forecasts), and the laptop was also in use. Experiment 16
+repeated the pair after the fix.
+
+Also: the raw output of experiment 15 was not saved, so its figures cannot be checked.

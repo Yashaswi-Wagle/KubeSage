@@ -1,4 +1,4 @@
-"""Dry run: print how many pods the forecast suggests. Changes nothing."""
+"""Forecast traffic and write the pod suggestion to data/decision.json."""
 import json
 import os
 import time
@@ -71,7 +71,7 @@ def decide(model):
 
 if __name__ == "__main__":
     model = train_model()
-    print("Dry run started. Press Ctrl+C to stop.")
+    print("Forecaster started. Press Ctrl+C to stop.")
     while True:
         try:
             message = decide(model)
