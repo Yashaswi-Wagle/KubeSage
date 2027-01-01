@@ -61,6 +61,11 @@ def decide(model):
 
     current = int(pods[end]) if end in pods else "?"
     raw = pods_needed(forecast)
+    # no recent history (start or long gap): do not scale down for the first 60 s
+    if not history or history[-1][0] <= end - 60:
+        if current == "?":
+            return "pod count unknown -> no decision"
+        history.append((end, min(max(current, 1), 5)))
     use = smoothed_pods(history, end, raw)
     with open("data/decision.tmp", "w") as file:
         json.dump({"time": time.time(), "pods": use}, file)

@@ -106,9 +106,9 @@ def test_hpa_restored_if_kubectl_fails(monkeypatch, tmp_path):
         raise subprocess.CalledProcessError(1, "kubectl")
 
     calls = run_controller(monkeypatch, tmp_path, {1: 2}, scale=broken_scale)
-    with pytest.raises(subprocess.CalledProcessError):
-        controller.main()
-    assert calls[-1] == "hpa_on"
+    controller.main()   # must keep running, not crash
+    # start, take over, restore after the error, restore on exit
+    assert calls == ["hpa_on", "hpa_off", "hpa_on", "hpa_on"]
 
 
 def test_scale_down_waits_60_seconds(monkeypatch):
@@ -123,3 +123,31 @@ def test_scale_down_waits_60_seconds(monkeypatch):
     results = [live.smoothed_pods(history, t, p) for t, p in [(0, 3), (30, 1), (60, 1), (500, 2)]]
     sys.modules.pop("live")
     assert results == [3, 3, 1, 2]
+
+
+def test_restart_holds_current_pods(monkeypatch, tmp_path):
+    for module, name in (("pandas", "DataFrame"), ("xgboost", "XGBRegressor")):
+        fake = types.ModuleType(module)
+        setattr(fake, name, None)
+        monkeypatch.setitem(sys.modules, module, fake)
+    monkeypatch.delitem(sys.modules, "live", raising=False)
+    live = importlib.import_module("live")
+    (tmp_path / "data").mkdir()
+    monkeypatch.chdir(tmp_path)
+    clock = [1000]
+    monkeypatch.setattr(live, "time", types.SimpleNamespace(time=lambda: clock[0]))
+    traffic = {}
+
+    def fake_recent(query, end):
+        value = 3.0 if "replicas" in query else 10.0   # 3 pods, little traffic
+        traffic[end] = value
+        return {end: value}
+
+    monkeypatch.setattr(live, "recent", fake_recent)
+    suggestions = []
+    for now in (1000, 1030, 1060):
+        clock[0] = now
+        live.decide(model=None)
+        suggestions.append(json.loads((tmp_path / "data" / "decision.json").read_text())["pods"])
+    sys.modules.pop("live")
+    assert suggestions == [3, 3, 1]
