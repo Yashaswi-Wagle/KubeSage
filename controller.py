@@ -3,20 +3,24 @@ import json
 import subprocess
 import time
 
-from apply import scale
+from apply import MAX_PODS, MIN_PODS, scale
 
 KUBECTL = ["kubectl", "--context", "kubesage", "-n", "default"]
 STALE_AFTER = 20   # seconds without a new decision before handing back to the HPA
 
 
 def read_decision():
-    """Return a valid decision, or None if the file is missing, half-written or wrong."""
+    """Return a recent, in-range decision, otherwise None."""
     try:
         with open("data/decision.json") as file:
             decision = json.load(file)
-    except (OSError, ValueError):
+        age = time.time() - decision["time"]
+        pods = decision["pods"]
+    except (OSError, ValueError, TypeError, KeyError):
         return None
-    if not isinstance(decision, dict) or "time" not in decision or not isinstance(decision.get("pods"), int):
+    if not -5 <= age <= STALE_AFTER:   # too old, or stamped in the future
+        return None
+    if type(pods) is not int or not MIN_PODS <= pods <= MAX_PODS:
         return None
     return decision
 
